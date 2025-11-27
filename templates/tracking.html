@@ -1,0 +1,56 @@
+<template id="tpl-tracking">
+  <div>
+    <h2>Tracking Delivery Order</h2>
+    <div class="controls">
+      <input v-model="q" @keyup.enter="search" @keyup.esc="clear" placeholder="Cari nomor DO atau NIM (Enter untuk cari, Esc untuk reset)">
+      <button @click="addDO=true">Tambah DO</button>
+    </div>
+
+    <div v-if="addDO" class="modal">
+      <div class="panel">
+        <h3>Tambah DO</h3>
+        <label>NIM <input v-model="doForm.nim"></label><br>
+        <label>Nama <input v-model="doForm.nama"></input></label><br>
+        <label>Ekspedisi
+          <select v-model="doForm.ekspedisi">
+            <option>JNE Regular</option>
+            <option>JNE Express</option>
+          </select>
+        </label><br>
+        <label>Paket
+          <select v-model="doForm.paket">
+            <option v-for="p in paketList" :key="p.kode" :value="p">{{p.kode}} - {{p.nama}}</option>
+          </select>
+        </label><br>
+        <div v-if="doForm.paket">Isi paket: <strong>{{doForm.paket.isi}}</strong> | Harga: {{formatCurrency(doForm.paket.harga)}}</div>
+        <label>Tanggal Kirim <input type="date" v-model="doForm.tanggal"></label><br>
+        <div style="margin-top:8px">
+          <button @click="createDO">Simpan</button>
+          <button @click="addDO=false">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <table class="table">
+      <thead><tr><th>No DO</th><th>NIM</th><th>Nama</th><th>Ekspedisi</th><th>Paket</th><th>Tanggal</th><th>Total Harga</th><th>Progress</th></tr></thead>
+      <tbody>
+        <tr v-for="d in filteredDO" :key="d.noDO">
+          <td>{{d.noDO}}</td>
+          <td>{{d.nim}}</td>
+          <td>{{d.nama}}</td>
+          <td>{{d.ekspedisi}}</td>
+          <td>{{d.paket.kode}} - {{d.paket.nama}}</td>
+          <td>{{formatDate(d.tanggal)}}</td>
+          <td>{{formatCurrency(d.total)}}</td>
+          <td>
+            <div v-for="(p,i) in d.progress" :key="i">{{formatDateTime(p.waktu)}} - {{p.keterangan}}</div>
+            <div style="margin-top:6px">
+              <input v-model="pinput" placeholder="keterangan">
+              <button @click="addProgress(d)">Tambah</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>

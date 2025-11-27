@@ -1,0 +1,19 @@
+<div class="modal-back">
+  <div class="modal-box">
+    <h3>{{title}}</h3>
+    <slot></slot>
+    <br>
+    <button @click="$emit('close')">Tutup</button>
+  </div>
+</div>
+
+<style>
+.modal-back {
+  position:fixed; inset:0; background:#0005;
+  display:flex; justify-content:center; align-items:center;
+}
+.modal-box {
+  background:#fff; padding:20px; border-radius:8px;
+  min-width:300px;
+}
+</style>

@@ -1,0 +1,39 @@
+<table border="1" width="100%" cellspacing="0" cellpadding="6">
+  <tr>
+    <th>Kode</th><th>Judul</th><th>Kategori</th><th>Qty</th><th>Status</th><th>Aksi</th>
+  </tr>
+
+  <tr v-for="s in filtered" :key="s.kode">
+    <td>{{s.kode}}</td>
+    <td>{{s.judul}}</td>
+    <td>{{s.kategori}}</td>
+    <td>{{s.qty}}</td>
+    <td><status-badge :qty="s.qty" :safety="s.safety"></status-badge></td>
+    <td>
+      <button @click="openEdit(s)">✏️</button>
+      <button @click="confirmDelete(s)">🗑️</button>
+    </td>
+  </tr>
+</table>
+
+<br>
+<button @click="openCreate">➕ Tambah Stok</button>
+
+<app-modal v-if="modal" @close="modal=false" title="Form Stok">
+  <div>
+    <label>Kode</label>
+    <input v-model="form.kode">
+
+    <label>Judul</label>
+    <input v-model="form.judul">
+
+    <label>Harga</label>
+    <input type="number" v-model="form.harga">
+
+    <label>Qty</label>
+    <input type="number" v-model="form.qty">
+
+    <br><br>
+    <button @click="save">💾 Simpan</button>
+  </div>
+</app-modal>

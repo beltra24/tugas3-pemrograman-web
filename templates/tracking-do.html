@@ -1,0 +1,160 @@
+<script type="text/x-template" id="tpl-tracking-do">
+
+<div class="tracking-wrapper">
+
+    <!-- ==================== SEARCH BAR ==================== -->
+    <div class="tracking-search-box">
+        <h3>Pencarian Delivery Order</h3>
+
+        <input
+            type="text"
+            v-model="search"
+            placeholder="Cari Nomor DO atau NIM..."
+            @keyup.enter="searchDo"
+            @keyup.esc="resetSearch"
+        />
+
+        <div class="search-buttons">
+            <button class="btn-primary" @click="searchDo">Cari</button>
+            <button class="btn-secondary" @click="resetSearch">Reset</button>
+        </div>
+    </div>
+
+
+    <!-- ==================== ADD BUTTON ==================== -->
+    <div class="add-bar">
+        <button class="btn-primary" @click="openCreateDO()">+ Tambah Delivery Order</button>
+    </div>
+
+
+    <!-- ==================== SEARCH RESULT ==================== -->
+    <div v-if="result" class="tracking-result">
+
+        <h3>Detail Pengiriman</h3>
+
+        <div class="tracking-detail-card">
+            <p><strong>Nomor DO:</strong> {{ result.doNo }}</p>
+            <p><strong>NIM:</strong> {{ result.nim }}</p>
+            <p><strong>Nama:</strong> {{ result.nama }}</p>
+            <p><strong>Paket:</strong> {{ paketTitle(result.paket) }}</p>
+            <p><strong>Total:</strong> {{ formatRupiah(result.total) }}</p>
+            <p><strong>Status:</strong> {{ result.status }}</p>
+            <p><strong>Ekspedisi:</strong> {{ result.ekspedisi }}</p>
+            <p><strong>Tanggal Kirim:</strong> {{ result.tanggalKirim }}</p>
+        </div>
+
+        <h3>Perjalanan</h3>
+
+        <!-- STATUS PROGRESS TABLE -->
+        <table class="track-table">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(p,i) in result.perjalanan" :key="i">
+                    <td>{{ p.waktu }}</td>
+                    <td>{{ p.keterangan }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button class="btn-primary" @click="openAddProgress(result)">
+            + Tambah Status Perjalanan
+        </button>
+
+    </div>
+
+
+    <!-- ==================== MODAL: CREATE DO ==================== -->
+    <app-modal :show="showCreate" title="Buat Delivery Order" @close="closeCreate">
+        <div class="form-modal">
+
+            <div class="form-group">
+                <label>Nomor DO</label>
+                <input type="text" v-model="doForm.doNo" disabled>
+            </div>
+
+            <div class="form-group">
+                <label>NIM</label>
+                <input v-model="doForm.nim">
+            </div>
+
+            <div class="form-group">
+                <label>Nama</label>
+                <input v-model="doForm.nama">
+            </div>
+
+            <div class="form-group">
+                <label>Ekspedisi</label>
+                <select v-model="doForm.ekspedisi">
+                    <option value="">- pilih -</option>
+                    <option v-for="p in pengirimanList" :value="p.nama">
+                        {{ p.nama }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Paket</label>
+                <select v-model="doForm.paket">
+                    <option value="">- pilih paket -</option>
+                    <option v-for="p in paketList" :value="p.kode">
+                        {{ p.kode }} - {{ p.nama }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- DETAIL ISI PAKET -->
+            <div v-if="selectedPackage" class="paket-detail-box">
+                <strong>Isi Paket:</strong>
+                <ul>
+                    <li v-for="i in selectedPackage.isi">
+                        {{ i }}
+                    </li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal Kirim</label>
+                <input v-model="doForm.tanggalKirim" placeholder="25 Agustus 2025">
+            </div>
+
+            <div class="form-group">
+                <label>Total Harga</label>
+                <input type="text" :value="formatRupiah(selectedPackage?.harga || 0)" disabled>
+            </div>
+
+            <div class="modal-error" v-if="formError">
+                {{ formError }}
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-primary" @click="submitCreate()">Simpan</button>
+                <button class="btn-secondary" @click="closeCreate()">Batal</button>
+            </div>
+        </div>
+    </app-modal>
+
+
+    <!-- ==================== MODAL: ADD PROGRESS ==================== -->
+    <app-modal :show="showProgress" title="Tambah Status Perjalanan" @close="closeProgress">
+        <div class="form-modal">
+
+            <div class="form-group">
+                <label>Keterangan</label>
+                <input v-model="progressText">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-primary" @click="submitProgress()">Tambah</button>
+                <button class="btn-secondary" @click="closeProgress()">Batal</button>
+            </div>
+        </div>
+    </app-modal>
+
+</div>
+
+</script>
